@@ -1,0 +1,83 @@
+spring:
+  application:
+    name: AccessPoint
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/accesspoint
+    username: postgres
+    password: "0000"
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update  # Use 'validate' in production, 'update' for dev
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+    open-in-view: false
+  #        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID}
+            client-secret: ${GOOGLE_CLIENT_SECRET}
+            scope:
+              - openid
+              - profile
+              - email
+        provider:
+          google:
+            authorization-uri: https://accounts.google.com/o/oauth2/v2/auth
+            token-uri: https://oauth2.googleapis.com/token
+            user-info-uri: https://www.googleapis.com/oauth2/v3/userinfo
+            user-name-attribute: sub
+
+  mail:
+    host: smtp-relay.brevo.com
+    port: 587
+    username: a7e543001@smtp-brevo.com
+    password: xsmtpsib-634b21a000611414d9cd7493eac112a4a834538e748f4e6fa767f90faa4df778-fUvamGIKHEReIQzq
+    properties:
+      mail:
+        smtp:
+          from: mdtarikulhassan5432@gmail.com
+          auth: true
+          starttls:
+            enable: true
+    protocol: smtp
+  logging:
+    level:
+      org.springframework.mail: DEBUG
+      org.eclipse.angus.mail: DEBUG
+      org.springframework.security: TRACE
+
+app:
+  cors:
+    allowed-origins: http://localhost:3000, http://localhost:5173
+
+
+security:
+  jwt:
+    # MUST be >= 64 bytes (512 bits) for HS512. Generate with:
+    #   openssl rand -base64 64
+    secret: ${JWT_SECRET:vjgjggbgyugdtfuguyguygftyfduufjfufuftfyugglujygufuyfiufluuyfyuyfuygiguyfuyfiygfiyiguyfguyfuy}
+    access-token-ttl-seconds: ${ACCESS_TOKEN_TTL_SECONDS:100}       # 15 minutes
+    refresh-token-ttl-seconds: ${REFRESH_TOKEN_TTL_SECONDS:604800}  # 7 days
+    issuer: ${JWT_ISSUER:thewaypoint-auth}
+
+  cookie:
+    refresh-token-name: ${REFRESH_COOKIE_NAME:refresh_token}
+    domain: ${COOKIE_DOMAIN:}          # leave blank for localhost
+    secure: ${COOKIE_SECURE:false}      # MUST be true in production (HTTPS only)
+    same-site: ${COOKIE_SAME_SITE:Strict}
+
+  lockout:
+    max-failed-attempts: ${MAX_FAILED_ATTEMPTS:5}
+    lock-duration-minutes: ${LOCK_DURATION_MINUTES:15}
+
+  refresh-token-cleanup:
+    enabled: true
+    retention-days: 30
